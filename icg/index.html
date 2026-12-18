@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta property="og:title" content="Sistema ICG · Inversiones Carlos García"><meta property="og:description" content="Maqueta del sistema de ventas, inventario y servicio técnico"><title>Sistema ICG · Inversiones Carlos García</title>
-<meta name="claude:search" content="Maqueta interactiva de un sistema moderno para una tienda de celulares y servicio técnico: panel del día, punto de venta en dólares y bolívares, tablero de reparaciones por estado con aviso por WhatsApp, inventario con stock mínimo, caja diaria, clientes con deuda, reportes mes contra año anterior y usuarios con roles. Estilo app limpia en azul cielo y naranja. También llamado POS, sistema administrativo o software de taller.">
+<meta name="claude:search" content="Maqueta interactiva de un sistema moderno para una tienda de celulares y servicio técnico: panel del día, punto de venta en dólares y bolívares, tablero de reparaciones por estado con aviso por WhatsApp, inventario con stock mínimo, caja diaria, créditos con abonos y recordatorio de pago, puntos por referidos con canje, clientes, reportes mes contra año anterior y usuarios con roles. Estilo app limpia en azul cielo y naranja. También llamado POS, sistema administrativo o software de taller.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>body{margin:0}
@@ -35,7 +35,7 @@ main{max-width:1240px;margin:auto;padding-block:22px 40px}
 .kp b{display:block;font:600 26px Outfit,sans-serif}.kp span{font-size:13px;color:var(--mut)}.kp i{font-style:normal;font-size:12px;font-weight:600}
 .up{color:var(--ok)}.dn{color:var(--bad)}
 .hero{background:linear-gradient(135deg,#061230,#0d3aa8);color:#fff;border-radius:16px;padding:20px;display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-bottom:14px}
-.hero h1{color:#fff}.hero p{margin:0;color:#c9d8f5}
+.hero h1{color:#fff}.hero .li{color:var(--ink)}.hero p{margin:0;color:#c9d8f5}
 @media(max-width:760px){.hero{grid-template-columns:1fr}}
 .two{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tw{display:grid;gap:14px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
@@ -84,6 +84,7 @@ td{padding:10px;border-bottom:1px solid var(--line)}
 .new{background:var(--or);color:#1a1400;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:6px;vertical-align:middle}
 .lock{opacity:.5}
 .mark{font-size:12.5px;color:var(--mut);margin-top:12px}
+@media(max-width:700px){.rsp tr:first-child{display:none}.rsp tr{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--line);padding:8px 0}.rsp td{border:0;padding:4px 6px}.rsp td.n{text-align:left}.rsp td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut)}.rsp td:first-child,.rsp td:nth-child(2),.rsp td:last-child{grid-column:1/-1}.rsp td:last-child .btn{flex:1}.rsp td:last-child{display:flex;gap:8px}}
 footer{color:var(--mut);font-size:13px;text-align:center;padding-block:10px 28px}
 @media(prefers-reduced-motion:no-preference){.tk,.pr{transition:border-color .15s}}
 </style>
@@ -112,10 +113,12 @@ const rt=()=>S.rates[S.cur],loc=()=>S.cur==='COP'?'pesos':'bolívares';
 const bs=n=>S.cur+' '+Math.round(n*rt()).toLocaleString('es');
 const M=[
 ['inicio','Inicio',['admin','tec','ven']],
-['pos','Vender',['admin','ven'],1],
+['pos','Vender',['admin','ven']],
 ['tal','Taller',['admin','tec','ven']],
 ['inv','Inventario',['admin','tec','ven']],
-['caja','Caja',['admin','ven'],1],
+['caja','Caja',['admin','ven']],
+['cre','Créditos',['admin','ven'],1],
+['pts','Puntos',['admin','ven'],1],
 ['cli','Clientes',['admin','ven']],
 ['rep','Reportes',['admin']],
 ['usu','Usuarios',['admin']],
@@ -141,6 +144,27 @@ let R=[
 ['R-1046','Jorge Silva','Samsung A54','Actualización','Luis',4,8,0],
 ['R-1047','Rosa Méndez','Huawei Y9','Mantenimiento','José',5,12,12]
 ];
+const DAY=864e5,T0=new Date();T0.setHours(0,0,0,0);
+const fd=o=>{const d=new Date(T0.getTime()+o*DAY);return d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})};
+let C=[
+{id:'CR-031',c:'Pedro Díaz',t:'0424-555-1037',q:'Cambio de pantalla iPhone 11',tot:60,cu:15,f:7,nx:-3,ab:[[-24,15],[-17,15]]},
+{id:'CR-032',c:'Luisa Gómez',t:'0416-555-1074',q:'Redmi 13C 128GB a crédito',tot:129,cu:20,f:7,nx:0,ab:[[-35,30],[-28,20],[-21,20],[-14,20],[-7,16]]},
+{id:'CR-033',c:'María Pérez',t:'0414-555-1000',q:'Pantalla Samsung A12',tot:35,cu:10,f:7,nx:4,ab:[[-3,10]]},
+{id:'CR-034',c:'Jorge Silva',t:'0412-555-1185',q:'Audífonos Bluetooth + forro',tot:18,cu:6,f:14,nx:-9,ab:[]}
+];
+const paid=x=>x.ab.reduce((a,b)=>a+b[1],0),due=x=>Math.max(0,x.tot-paid(x));
+const est=x=>!due(x)?['k','Pagado']:x.nx<0?['r',`Atrasado ${-x.nx} día${x.nx<-1?'s':''}`]:x.nx===0?['o','Vence hoy']:['','Al día'];
+const late=()=>C.filter(x=>due(x)&&x.nx<=0);
+let K=[
+{n:'Dionar G.',p:40,r:['María Pérez','Jorge Silva']},
+{n:'Rosa Méndez',p:55,r:['Ana Torres','Carlos Rojas','Pedro Díaz']},
+{n:'María Pérez',p:20,r:[]},
+{n:'Ana Torres',p:10,r:[]},
+{n:'Luisa Gómez',p:30,r:['Jorge Silva']}
+];
+const PR=[['Reparación de pantalla',10],['Otras reparaciones',5],['Compra de teléfono',15],['Cada referido que compra',10]];
+const CJ=[['Vidrio templado',20],['Forro de silicón',30],['Cargador 25W',50],['20% de descuento (tope $15)',50]];
+let MV=[['Dionar G.','+10','Refirió a María Pérez, que reparó su pantalla'],['Rosa Méndez','+5','Mantenimiento Huawei Y9'],['Luisa Gómez','−20','Canjeó un vidrio templado']];
 const ST=['Recibido','Diagnóstico','Esperando repuesto','En reparación','Listo para entregar','Entregado'];
 const mes=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const a25=[1080,990,1210,1260,930,1480,1590,1700,1390,1540,1300,1880];
@@ -157,8 +181,9 @@ const V={
 inicio:()=>{const hoy=286,rep=R.filter(r=>r[5]<5).length,lis=R.filter(r=>r[5]===4).length;return `<main class="g">
 <div class="hero"><div><h1>Hoy van ${usd(hoy)} en ventas, 18% más que el lunes pasado</h1><p>${rep} equipos en el taller · ${lis} listos para avisar al cliente · ${low().length} productos por pedir</p></div>
 <div class="list">${lis?`<div class="li"><div><b>${lis} equipos listos</b><small>Avisa por WhatsApp con un toque</small></div><button class="btn w" data-v="tal">Avisar</button></div>`:''}
+${late().length?`<div class="li"><div><b>${late().length} pagos de crédito vencidos</b><small>${esc(late().map(x=>x.c).join(', '))}</small></div><button class="btn s" data-v="cre">Recordar</button></div>`:''}
 <div class="li"><div><b>${low().length} con stock bajo</b><small>${esc(low().map(p=>p[2]).slice(0,2).join(', '))}…</small></div><button class="btn s" data-v="inv">Ver</button></div></div></div>
-<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En ${loc()}</span><b>${bs(hoy)}</b><i>a tasa del día</i></div><div><span>Ganancia del mes</span><b>${usd(612)}</b><i class="up">▲ 9% vs nov. 2025</i></div><div><span>Por cobrar</span><b>${usd(145)}</b><i class="dn">3 clientes con saldo</i></div></div>
+<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En ${loc()}</span><b>${bs(hoy)}</b><i>a tasa del día</i></div><div><span>Ganancia del mes</span><b>${usd(612)}</b><i class="up">▲ 9% vs nov. 2025</i></div><div><span>Por cobrar</span><b>${usd(C.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${late().length} pagos vencidos</i></div></div>
 <div class="tw"><div class="card"><h2>Ventas de la semana</h2><div class="hb">${[['Lun',210],['Mar',180],['Mié',245],['Jue',160],['Vie',320],['Sáb',390],['Hoy',286]].map(d=>`<div><span>${d[0]}</span><em style="width:${d[1]/390*100}%;${d[0]==='Hoy'?'background:var(--or)':''}"></em><span class="n">${usd(d[1])}</span></div>`).join('')}</div></div>
 <div class="card"><h2>Movimientos recientes</h2><div class="list">${[['Venta','Vidrio templado + forro','8',1],['Taller','R-1047 entregado y pagado','12',1],['Venta','Redmi 13C 128GB','129',1],['Abono','R-1044 abonó','20',1]].map(m=>`<div class="li"><div><b>${m[1]}</b><small>${m[0]} · vendedora1</small></div><span class="n">${usd(+m[2])}</span></div>`).join('')}</div></div></div></main>`},
 pos:()=>{const t=S.cart.reduce((a,c)=>a+c[4]*c.q,0);return `<main class="g"><h1>Vender</h1><p class="sub">Toca un producto para agregarlo. El precio se guarda en dólares y se muestra en ${loc()} a la tasa del día.</p>
@@ -185,6 +210,22 @@ ${P.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</s
 caja:()=>{const L=S.cur==='COP',m=[['Efectivo $',120,120],[L?'Efectivo pesos':'Efectivo Bs',38,36],[L?'Nequi':'Pago móvil',64,64],[L?'Bancolombia':'Punto',41,41],['Zelle',23,23]],e=m.reduce((a,x)=>a+x[1],0),c=m.reduce((a,x)=>a+x[2],0);return `<main class="g"><h1>Cierre de caja</h1><p class="sub">Al final del día el sistema dice cuánto debería haber por cada método, y la persona cuenta lo que hay. Si no cuadra, queda registrado quién cerró.</p>
 <div class="kp"><div><span>Esperado</span><b>${usd(e)}</b></div><div><span>Contado</span><b>${usd(c)}</b></div><div><span>Diferencia</span><b class="${c<e?'dn':'up'}">${usd(c-e)}</b><i>${c<e?'Faltante en '+m[1][0].toLowerCase():'Cuadra'}</i></div></div>
 <div class="card wrap"><table><tr><th>Método</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Diferencia</th></tr>${m.map(x=>`<tr><td>${x[0]}</td><td class="n">${usd(x[1])}</td><td class="n">${usd(x[2])}</td><td class="n ${x[2]<x[1]?'dn':''}">${x[2]-x[1]?usd(x[2]-x[1]):'—'}</td></tr>`).join('')}</table><button class="btn" style="margin-top:14px">Cerrar caja de hoy</button></div></main>`},
+cre:()=>{const tot=C.reduce((a,x)=>a+due(x),0),lt=late(),sel=S.cr!=null?C[S.cr]:null;return `<main class="g"><h1>${lt.length?`${lt.length} clientes están atrasados con ${usd(lt.reduce((a,x)=>a+due(x),0))}`:'Todos los créditos están al día'}</h1><p class="sub">Fiados y ventas a crédito con abonos semanales o quincenales. El sistema calcula el saldo, la fecha del próximo pago y avisa cuando alguien se atrasa.</p>
+<div class="kp"><div><span>Por cobrar</span><b>${usd(tot)}</b><i>${bs(tot)}</i></div><div><span>Vencido</span><b class="dn">${usd(lt.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${lt.length} clientes</i></div><div><span>Abonado esta semana</span><b>${usd(C.reduce((a,x)=>a+x.ab.filter(b=>b[0]>-7).reduce((s,b)=>s+b[1],0),0))}</b><i class="up">entra a la caja</i></div><div><span>Créditos activos</span><b>${C.filter(due).length}</b><i>de ${C.length}</i></div></div>
+<div class="card wrap"><table class="rsp"><tr><th>Cliente</th><th>Qué se fió</th><th class="n">Total</th><th class="n">Abonado</th><th class="n">Saldo</th><th>Próximo pago</th><th>Estado</th><th></th></tr>
+${C.map((x,i)=>{const e=est(x);return `<tr><td><b>${esc(x.c)}</b><br><small style="color:var(--mut)">${x.id} · ${x.t}</small></td><td>${esc(x.q)}<br><small style="color:var(--mut)">${usd(x.cu)} cada ${x.f===7?'semana':'15 días'}</small></td><td class="n" data-l="Total">${usd(x.tot)}</td><td class="n" data-l="Abonado">${usd(paid(x))}</td><td class="n" data-l="Saldo"><b>${usd(due(x))}</b><br><small style="color:var(--mut)">${bs(due(x))}</small></td><td data-l="Próximo pago">${due(x)?fd(x.nx):'—'}</td><td><span class="tag ${e[0]}">${e[1]}</span></td><td style="white-space:nowrap">${due(x)?`<button class="btn s" data-ab="${i}" style="min-height:36px;padding:6px 10px">Abonar ${usd(Math.min(x.cu,due(x)))}</button> `:''}${due(x)&&x.nx<=0?`<button class="btn w" data-rc="${i}" style="min-height:36px;padding:6px 10px">Recordar</button>`:''}</td></tr>`}).join('')}</table></div>
+<div class="two" style="margin-top:14px">${sel?`<div class="card"><h2>Recordatorio para ${esc(sel.c.split(' ')[0])}</h2><div class="msg">Hola ${esc(sel.c.split(' ')[0])} 👋, le escribe ${esc(S.name)}.
+Le recordamos que ${sel.nx<0?`el pago de su ${esc(sel.q.toLowerCase())} venció el ${fd(sel.nx)}`:`hoy vence el pago de su ${esc(sel.q.toLowerCase())}`}.
+Cuota: ${usd(Math.min(sel.cu,due(sel)))} · Saldo pendiente: ${usd(due(sel))} (${bs(due(sel))})
+Puede pasar por la tienda a abonar o pagar por transferencia. ¡Gracias!</div><p class="mark">En el sistema real, "Recordar" abre WhatsApp con este mensaje escrito y tú le das enviar. Queda anotado que se le avisó y cuándo.</p></div>`:`<div class="card"><h2>Aviso al dueño</h2><div class="list">${lt.length?lt.map(x=>`<div class="li"><div><b>${esc(x.c)}</b><small>${esc(x.q)} · debe ${usd(due(x))}</small></div><span class="tag ${est(x)[0]}">${est(x)[1]}</span></div>`).join(''):'<p class="mark">Nadie atrasado hoy.</p>'}</div><p class="mark">Al abrir el sistema cada mañana sale esta lista en Inicio. Toca "Recordar" para ver el mensaje al cliente.</p></div>`}
+<div class="card"><h2>Abonos de ${esc((sel||C[0]).c)}</h2><div class="list">${(sel||C[0]).ab.length?[...(sel||C[0]).ab].reverse().map(b=>`<div class="li"><div><b>Abono</b><small>${fd(b[0])}</small></div><span class="n">${usd(b[1])}</span></div>`).join(''):'<p class="mark">Todavía no ha abonado.</p>'}</div><p class="mark">Cada abono entra a la caja del día y baja el saldo. Al llegar a cero, el crédito se cierra solo.</p></div></div></main>`},
+pts:()=>{const sel=S.pk!=null?K[S.pk]:null;return `<main class="g"><h1>Puntos y referidos: el cliente que te trae clientes, gana</h1><p class="sub">Cada compra o reparación suma puntos. Si alguien llega diciendo "me mandó fulano" y compra, fulano gana puntos extra. Con 50 puntos se canjean por un artículo o un descuento.</p>
+<div class="two"><div class="card"><h2>Reglas (las pones tú)</h2><div class="list">${PR.map(r=>`<div class="li"><div><b>${r[0]}</b></div><span class="tag k">+${r[1]} pts</span></div>`).join('')}</div><p class="mark">Los puntos vencen a los 6 meses. El referido cuenta solo si compra o repara.</p></div>
+<div class="card"><h2>Registrar referido</h2><label>Llegó (cliente nuevo)<input id="in-rn" value="María Pérez"></label><label>Lo mandó<select id="in-rf">${K.map((k,i)=>`<option value="${i}">${esc(k.n)}</option>`).join('')}</select></label><label>Qué hizo<select><option>Reparación de pantalla</option><option>Compra de teléfono</option><option>Compra de accesorio</option></select></label><button class="btn" data-rf style="width:100%">Sumar 10 puntos a quien lo refirió</button></div></div>
+<div class="card wrap" style="margin-top:14px"><h2>Clientes con puntos</h2><table><tr><th>Cliente</th><th>Referidos</th><th>Puntos</th><th style="width:30%">Hacia 50</th><th></th></tr>
+${[...K].map((k,i)=>[k,i]).sort((a,b)=>b[0].p-a[0].p).map(([k,i])=>`<tr><td><b>${esc(k.n)}</b></td><td>${k.r.length?`${k.r.length} · <small style="color:var(--mut)">${esc(k.r.join(', '))}</small>`:'—'}</td><td><b>${k.p}</b></td><td><div style="background:var(--soft);border-radius:6px;height:12px"><div style="height:12px;border-radius:6px;width:${Math.min(100,k.p/50*100)}%;background:${k.p>=50?'var(--or)':'var(--sky)'}"></div></div></td><td><button class="btn ${k.p>=50?'':'s'}" data-pk="${i}" style="min-height:36px;padding:6px 10px">${k.p>=50?'Canjear':'Ver'}</button></td></tr>`).join('')}</table></div>
+<div class="two" style="margin-top:14px"><div class="card"><h2>${sel?`Canjear puntos de ${esc(sel.n)} (${sel.p} pts)`:'Catálogo de canje'}</h2><div class="list">${CJ.map((c,j)=>`<div class="li"><div><b>${c[0]}</b><small>${c[1]} puntos</small></div>${sel?`<button class="btn ${sel.p>=c[1]?'':'s lock'}" data-cj="${j}" ${sel.p>=c[1]?'':'disabled'} style="min-height:36px;padding:6px 10px">${sel.p>=c[1]?'Canjear':`Faltan ${c[1]-sel.p}`}</button>`:`<span class="tag">${c[1]} pts</span>`}</div>`).join('')}</div><p class="mark">${sel?'Al canjear, el artículo sale del inventario a costo cero y se restan los puntos.':'Toca "Ver" o "Canjear" en un cliente para canjear sus puntos.'}</p></div>
+<div class="card"><h2>Movimientos de puntos</h2><div class="list">${MV.slice(0,6).map(m=>`<div class="li"><div><b>${esc(m[0])}</b><small>${esc(m[2])}</small></div><span class="tag ${m[1][0]==='+'?'k':'o'}">${m[1]} pts</span></div>`).join('')}</div></div></div></main>`},
 cli:()=>`<main class="g"><h1>Clientes</h1><p class="sub">Cada cliente con su historial de compras y reparaciones, y lo que debe.</p>
 <div class="card wrap"><table><tr><th>Cliente</th><th>Teléfono</th><th class="n">Visitas</th><th class="n">Ha gastado</th><th class="n">Debe</th></tr>
 ${[['María Pérez','0414-555-1000',7,214,25],['Pedro Díaz','0424-555-1037',3,96,20],['Luisa Gómez','0416-555-1074',5,180,23],['Carlos Rojas','0412-555-1111',2,45,0],['Rosa Méndez','0414-555-1148',9,302,0]].map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td class="n">${c[2]}</td><td class="n">${usd(c[3])}</td><td class="n">${c[4]?`<span class="tag o">${usd(c[4])}</span>`:'—'}</td></tr>`).join('')}</table></div></main>`,
@@ -209,13 +250,18 @@ aj:()=>`<main class="g"><h1>Ajustes del negocio</h1><p class="sub">Marca, datos 
 };
 function draw(){if(!ok(S.v))S.v='inicio';$('#app').innerHTML=V[S.v]();head()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.v){S.v=d.v;S.wa=null;scrollTo(0,0)}
+if(d.v){S.v=d.v;S.wa=null;S.cr=null;S.pk=null;scrollTo(0,0)}
 else if(d.add){const p=P[+d.add],f=S.cart.find(c=>c[0]===p[0]);f?f.q++:S.cart.push(Object.assign([...p],{q:1}))}
 else if(d.rm){const c=S.cart[+d.rm];--c.q||S.cart.splice(+d.rm,1)}
 else if(d.pay)S.pay=d.pay;
 else if('sell' in d){S.cart=[]}
 else if(d.mv){R[+d.mv][5]++}
 else if(d.wa)S.wa=+d.wa;
+else if(d.ab){const x=C[+d.ab],m=Math.min(x.cu,due(x));x.ab.push([0,m]);x.nx+=x.f;if(x.nx<1&&due(x))x.nx=Math.max(x.nx,1);S.cr=+d.ab}
+else if(d.rc)S.cr=+d.rc;
+else if('rf' in d){const i=+($('#in-rf')||{value:0}).value,k=K[i],nn=(($('#in-rn')||{}).value||'Cliente nuevo').trim();k.p+=10;k.r.push(nn);MV.unshift([k.n,'+10','Refirió a '+nn+', que hizo su primera compra']);S.pk=i}
+else if(d.pk)S.pk=+d.pk;
+else if(d.cj){const k=K[S.pk],c=CJ[+d.cj];if(k.p>=c[1]){k.p-=c[1];MV.unshift([k.n,'−'+c[1],'Canjeó: '+c[0]])}}
 else if('reset' in d){S.logo='';save()}
 else return;draw()});
 document.addEventListener('input',e=>{if(e.target.id==='in-n'){S.name=e.target.value||'Tu Negocio';save();head()}if(e.target.id==='in-r'){S.rates[S.cur]=+e.target.value||rt();save();head()}});
