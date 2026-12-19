@@ -113,13 +113,14 @@ const rt=()=>S.rates[S.cur],loc=()=>S.cur==='COP'?'pesos':'bolívares';
 const bs=n=>S.cur+' '+Math.round(n*rt()).toLocaleString('es');
 const M=[
 ['inicio','Inicio',['admin','tec','ven']],
-['pos','Vender',['admin','ven']],
+['pos','Vender',['admin','tec','ven']],
 ['tal','Taller',['admin','tec','ven']],
 ['inv','Inventario',['admin','tec','ven']],
 ['caja','Caja',['admin','ven']],
 ['cre','Créditos',['admin','ven'],1],
 ['pts','Puntos',['admin','ven'],1],
 ['cli','Clientes',['admin','ven']],
+['gas','Gastos',['admin'],1],
 ['rep','Reportes',['admin']],
 ['usu','Usuarios',['admin']],
 ['aj','Ajustes',['admin']]
@@ -165,6 +166,17 @@ let K=[
 const PR=[['Reparación de pantalla',10],['Otras reparaciones',5],['Compra de teléfono',15],['Cada referido que compra',10]];
 const CJ=[['Vidrio templado',20],['Forro de silicón',30],['Cargador 25W',50],['20% de descuento (tope $15)',50]];
 let MV=[['Dionar G.','+10','Refirió a María Pérez, que reparó su pantalla'],['Rosa Méndez','+5','Mantenimiento Huawei Y9'],['Luisa Gómez','−20','Canjeó un vidrio templado']];
+let G=[
+{d:-17,c:'Alquiler',q:'Alquiler del local, diciembre',m:120,p:'Efectivo $'},
+{d:-15,c:'Internet y teléfono',q:'Internet del local',m:25,p:'Pago móvil'},
+{d:-12,c:'Intereses de préstamo',q:'Intereses al prestamista, quincena',m:40,p:'Efectivo $'},
+{d:-9,c:'Luz y servicios',q:'Luz y aseo urbano',m:18,p:'Pago móvil'},
+{d:-5,c:'Pagos a terceros',q:'Flete de repuestos desde Caracas',m:15,p:'Efectivo $'},
+{d:-3,c:'Limpieza',q:'Mistolín, detergente y bolsas',m:9,p:'Efectivo Bs'},
+{d:-1,c:'Retiro personal',q:'Saqué para comida',m:30,p:'Efectivo $'}
+];
+const GC=['Alquiler','Internet y teléfono','Luz y servicios','Intereses de préstamo','Pagos a terceros','Limpieza','Mantenimiento del local','Retiro personal','Otro'];
+const GB={sem:168,mes:612};
 const ST=['Recibido','Diagnóstico','Esperando repuesto','En reparación','Listo para entregar','Entregado'];
 const mes=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const a25=[1080,990,1210,1260,930,1480,1590,1700,1390,1540,1300,1880];
@@ -183,7 +195,7 @@ inicio:()=>{const hoy=286,rep=R.filter(r=>r[5]<5).length,lis=R.filter(r=>r[5]===
 <div class="list">${lis?`<div class="li"><div><b>${lis} equipos listos</b><small>Avisa por WhatsApp con un toque</small></div><button class="btn w" data-v="tal">Avisar</button></div>`:''}
 ${late().length?`<div class="li"><div><b>${late().length} pagos de crédito vencidos</b><small>${esc(late().map(x=>x.c).join(', '))}</small></div><button class="btn s" data-v="cre">Recordar</button></div>`:''}
 <div class="li"><div><b>${low().length} con stock bajo</b><small>${esc(low().map(p=>p[2]).slice(0,2).join(', '))}…</small></div><button class="btn s" data-v="inv">Ver</button></div></div></div>
-<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En ${loc()}</span><b>${bs(hoy)}</b><i>a tasa del día</i></div><div><span>Ganancia del mes</span><b>${usd(612)}</b><i class="up">▲ 9% vs nov. 2025</i></div><div><span>Por cobrar</span><b>${usd(C.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${late().length} pagos vencidos</i></div></div>
+<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En ${loc()}</span><b>${bs(hoy)}</b><i>a tasa del día</i></div>${S.rol==='admin'?`<div><span>Ganancia neta del mes</span><b>${usd(GB.mes-G.reduce((a,g)=>a+g.m,0))}</b><i>${usd(GB.mes)} bruta − ${usd(G.reduce((a,g)=>a+g.m,0))} en gastos</i></div>`:''}<div><span>Por cobrar</span><b>${usd(C.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${late().length} pagos vencidos</i></div></div>
 <div class="tw"><div class="card"><h2>Ventas de la semana</h2><div class="hb">${[['Lun',210],['Mar',180],['Mié',245],['Jue',160],['Vie',320],['Sáb',390],['Hoy',286]].map(d=>`<div><span>${d[0]}</span><em style="width:${d[1]/390*100}%;${d[0]==='Hoy'?'background:var(--or)':''}"></em><span class="n">${usd(d[1])}</span></div>`).join('')}</div></div>
 <div class="card"><h2>Movimientos recientes</h2><div class="list">${[['Venta','Vidrio templado + forro','8',1],['Taller','R-1047 entregado y pagado','12',1],['Venta','Redmi 13C 128GB','129',1],['Abono','R-1044 abonó','20',1]].map(m=>`<div class="li"><div><b>${m[1]}</b><small>${m[0]} · vendedora1</small></div><span class="n">${usd(+m[2])}</span></div>`).join('')}</div></div></div></main>`},
 pos:()=>{const t=S.cart.reduce((a,c)=>a+c[4]*c.q,0);return `<main class="g"><h1>Vender</h1><p class="sub">Toca un producto para agregarlo. El precio se guarda en dólares y se muestra en ${loc()} a la tasa del día.</p>
@@ -229,13 +241,20 @@ ${[...K].map((k,i)=>[k,i]).sort((a,b)=>b[0].p-a[0].p).map(([k,i])=>`<tr><td><b>$
 cli:()=>`<main class="g"><h1>Clientes</h1><p class="sub">Cada cliente con su historial de compras y reparaciones, y lo que debe.</p>
 <div class="card wrap"><table><tr><th>Cliente</th><th>Teléfono</th><th class="n">Visitas</th><th class="n">Ha gastado</th><th class="n">Debe</th></tr>
 ${[['María Pérez','0414-555-1000',7,214,25],['Pedro Díaz','0424-555-1037',3,96,20],['Luisa Gómez','0416-555-1074',5,180,23],['Carlos Rojas','0412-555-1111',2,45,0],['Rosa Méndez','0414-555-1148',9,302,0]].map(c=>`<tr><td><b>${c[0]}</b></td><td>${c[1]}</td><td class="n">${c[2]}</td><td class="n">${usd(c[3])}</td><td class="n">${c[4]?`<span class="tag o">${usd(c[4])}</span>`:'—'}</td></tr>`).join('')}</table></div></main>`,
+gas:()=>{const per=S.gp||'mes',L=G.filter(g=>per==='mes'||g.d>-7),tg=L.reduce((a,g)=>a+g.m,0),br=GB[per],net=br-tg,ret=L.filter(g=>g.c==='Retiro personal').reduce((a,g)=>a+g.m,0),pc=GC.map(c=>[c,L.filter(g=>g.c===c).reduce((a,g)=>a+g.m,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=pc.length?pc[0][1]:1;return `<main class="g"><h1>${per==='mes'?'Este mes':'Esta semana'} te quedan ${usd(net)} limpios después de gastos</h1><p class="sub">Anota aquí todo lo que sale del negocio: alquiler, internet, intereses, limpieza, pagos a terceros o lo que saques para ti. El sistema se lo resta a la ganancia y el reporte da la ganancia real.</p>
+<div class="pays" style="max-width:260px;margin-bottom:14px"><button data-gp="sem" class="${per==='sem'?'on':''}">Semana</button><button data-gp="mes" class="${per==='mes'?'on':''}">Mes</button></div>
+<div class="kp"><div><span>Ganancia bruta</span><b>${usd(br)}</b><i>ventas + taller − costo de lo vendido</i></div><div><span>Gastos</span><b class="dn">−${usd(tg)}</b><i>${L.length} movimientos</i></div><div><span>Ganancia neta</span><b class="${net<0?'dn':'up'}">${usd(net)}</b><i>${bs(net)}</i></div>${ret?`<div><span>De eso, retiros tuyos</span><b>${usd(ret)}</b><i>sin ellos, el negocio dejó ${usd(net+ret)}</i></div>`:''}</div>
+<div class="two"><div class="card"><h2>Anotar un gasto</h2><label>Tipo de gasto<select id="in-gc">${GC.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Detalle<input id="in-gq" placeholder="Ej: intereses al prestamista"></label><label>Monto en dólares<input id="in-gm" type="number" min="0" step="0.5" placeholder="0"></label><label>Cómo se pagó<select id="in-gp">${(S.cur==='COP'?['Efectivo $','Efectivo pesos','Nequi','Bancolombia','Zelle']:['Efectivo $','Efectivo Bs','Pago móvil','Punto','Zelle']).map(x=>`<option>${x}</option>`).join('')}</select></label><button class="btn" style="width:100%" data-ga>Guardar gasto</button><p class="mark">Si se pagó en efectivo, sale de la caja del día y el cierre cuadra solo.</p></div>
+<div class="card"><h2>En qué se va la plata</h2><div class="hb">${pc.map(x=>`<div><span>${x[0]}</span><em style="width:${x[1]/mx*100}%;${x[0]==='Retiro personal'?'background:var(--or)':''}"></em><span class="n">${usd(x[1])}</span></div>`).join('')}</div></div></div>
+<div class="card wrap" style="margin-top:14px"><h2>Gastos ${per==='mes'?'del mes':'de la semana'}</h2><table><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Pago</th><th class="n">Monto</th></tr>${[...L].sort((a,b)=>b.d-a.d).map(g=>`<tr><td>${fd(g.d)}</td><td><span class="tag ${g.c==='Retiro personal'?'o':''}">${esc(g.c)}</span></td><td>${esc(g.q)}</td><td>${esc(g.p)}</td><td class="n">${usd(g.m)}</td></tr>`).join('')}</table></div></main>`},
 rep:()=>{const mx=Math.max(...a25,...a26.slice(0,11));return `<main class="g"><h1>2026 va 8% arriba de 2025, pero mayo sigue siendo el mes flojo</h1><p class="sub">Ventas + servicio técnico por mes, comparado con el mismo mes del año anterior. Diciembre va a mitad de mes.</p>
 <div class="card"><h2>Mes contra año anterior</h2><div class="bars">${mes.map((m,i)=>`<div><i class="p" style="height:${a25[i]/mx*100}%" title="2025 ${usd(a25[i])}"></i><i class="${i===4?'h':''}" style="height:${a26[i]/mx*100}%" title="2026 ${usd(a26[i])}"></i></div>`).join('')}</div>
 <div class="xl">${mes.map(m=>`<span>${m}</span>`).join('')}</div><div class="leg"><span style="--c:light-dark(#c9d6e2,#2a4260)">2025</span><span style="--c:var(--sky)">2026</span><span style="--c:var(--or)">Mes más flojo</span></div></div>
 <div class="two" style="margin-top:14px"><div class="card"><h2>Qué deja más ganancia</h2><div class="hb">${[['Pantallas',410],['Teléfonos',350],['Servicio técnico',520],['Cargadores',180],['Forros y vidrios',240]].sort((a,b)=>b[1]-a[1]).map(x=>`<div><span>${x[0]}</span><em style="width:${x[1]/520*100}%"></em><span class="n">${usd(x[1])}</span></div>`).join('')}</div></div>
+<div class="card"><h2>Ganancia real del mes</h2><div class="list"><div class="li"><div><b>Ganancia bruta</b><small>ventas + taller − costo</small></div><span class="n">${usd(GB.mes)}</span></div><div class="li"><div><b>Gastos</b><small>alquiler, intereses, servicios…</small></div><span class="n dn">−${usd(G.reduce((a,g)=>a+g.m,0))}</span></div><div class="li"><div><b>Ganancia neta</b></div><span class="n up"><b>${usd(GB.mes-G.reduce((a,g)=>a+g.m,0))}</b></span></div></div><button class="btn s" data-v="gas" style="margin-top:10px">Ver gastos</button></div>
 <div class="card"><h2>Técnicos este mes</h2><div class="wrap"><table><tr><th>Técnico</th><th class="n">Reparados</th><th class="n">Garantías</th><th class="n">Comisión 20%</th></tr><tr><td>José</td><td class="n">41</td><td class="n">2</td><td class="n">${usd(96)}</td></tr><tr><td>Luis</td><td class="n">29</td><td class="n">1</td><td class="n">${usd(71)}</td></tr></table></div></div></div></main>`},
 usu:()=>`<main class="g"><h1>Usuarios y permisos</h1><p class="sub">Cada quien con su clave. El registro de actividad dice quién vendió, borró o cambió un precio.</p>
-<div class="two"><div class="card wrap"><table><tr><th>Usuario</th><th>Rol</th><th>Puede</th></tr><tr><td>Dueño</td><td><span class="tag o">Dueño</span></td><td>Todo, costos y caja</td></tr><tr><td>José</td><td><span class="tag">Técnico</span></td><td>Taller, inventario sin costos</td></tr><tr><td>Daniela</td><td><span class="tag k">Vendedor</span></td><td>Vender, recibir y entregar, su caja</td></tr></table></div>
+<div class="two"><div class="card wrap"><table><tr><th>Usuario</th><th>Rol</th><th>Puede</th></tr><tr><td>Dueño</td><td><span class="tag o">Dueño</span></td><td>Todo, costos y caja</td></tr><tr><td>José</td><td><span class="tag">Técnico</span></td><td>Taller, vender y entregar equipos, inventario sin costos</td></tr><tr><td>Daniela</td><td><span class="tag k">Vendedor</span></td><td>Vender, taller (recibir y entregar), inventario sin costos, su caja</td></tr></table></div>
 <div class="card"><h2>Registro de actividad</h2><div class="list">${[['Daniela','vendió Redmi 13C','10:42'],['José','marcó R-1045 como listo','10:15'],['Dueño','cambió precio de PAN-014','09:30'],['Daniela','abrió caja con $40','08:02']].map(a=>`<div class="li"><div><b>${a[0]}</b><small>${a[1]}</small></div><small>${a[2]}</small></div>`).join('')}</div></div></div></main>`,
 aj:()=>`<main class="g"><h1>Ajustes del negocio</h1><p class="sub">Marca, datos del negocio y reglas del sistema.</p>
 <div class="card" style="margin-bottom:14px"><h2>Marca ICG</h2><p class="sub" style="margin-bottom:12px">El logo original se queda como logo principal. Al lado, la versión simplificada que usa el sistema donde el original no se lee: ícono de la app, recibos, WhatsApp y facturas.</p>
@@ -261,6 +280,8 @@ else if(d.ab){const x=C[+d.ab],m=Math.min(x.cu,due(x));x.ab.push([0,m]);x.nx+=x.
 else if(d.rc)S.cr=+d.rc;
 else if('rf' in d){const i=+($('#in-rf')||{value:0}).value,k=K[i],nn=(($('#in-rn')||{}).value||'Cliente nuevo').trim();k.p+=10;k.r.push(nn);MV.unshift([k.n,'+10','Refirió a '+nn+', que hizo su primera compra']);S.pk=i}
 else if(d.pk)S.pk=+d.pk;
+else if(d.gp)S.gp=d.gp;
+else if('ga' in d){const m=+(($('#in-gm')||{}).value||0);if(m>0){G.push({d:0,c:$('#in-gc').value,q:($('#in-gq').value||$('#in-gc').value).trim(),m,p:$('#in-gp').value})}}
 else if(d.cj){const k=K[S.pk],c=CJ[+d.cj];if(k.p>=c[1]){k.p-=c[1];MV.unshift([k.n,'−'+c[1],'Canjeó: '+c[0]])}}
 else if('reset' in d){S.logo='';save()}
 else return;draw()});
