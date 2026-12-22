@@ -125,16 +125,16 @@ const M=[
 ['usu','Usuarios',['admin']],
 ['aj','Ajustes',['admin']]
 ];
-const P=[
-['CRG-001','Cargadores','Cargador Samsung 25W tipo C',4.5,9,34,10],
-['CRG-002','Cargadores','Cargador iPhone 20W',7,14,12,8],
-['PAN-010','Pantallas','Pantalla Samsung A12',18,35,6,4],
-['PAN-014','Pantallas','Pantalla Redmi Note 11',22,42,2,4],
-['FOR-003','Forros','Forro silicón Redmi Note 13',1.5,5,48,15],
-['VID-002','Vidrios','Vidrio templado universal 6.5"',0.6,3,80,30],
-['AUD-007','Audio','Audífonos Bluetooth TWS',6,13,3,6],
-['BAT-005','Baterías','Batería Samsung A10',5,12,9,5],
-['TEL-021','Teléfonos','Redmi 13C 128GB',92,129,4,2]
+let P=[
+['CRG-001','Cargadores','Cargador Samsung 25W tipo C',4.5,9,34,10,5],
+['CRG-002','Cargadores','Cargador iPhone 20W',7,14,12,8,5],
+['PAN-010','Pantallas','Pantalla Samsung A12',18,35,6,4,10],
+['PAN-014','Pantallas','Pantalla Redmi Note 11',22,42,2,4,10],
+['FOR-003','Forros','Forro silicón Redmi Note 13',1.5,5,48,15,2],
+['VID-002','Vidrios','Vidrio templado universal 6.5"',0.6,3,80,30,1],
+['AUD-007','Audio','Audífonos Bluetooth TWS',6,13,3,6,5],
+['BAT-005','Baterías','Batería Samsung A10',5,12,9,5,5],
+['TEL-021','Teléfonos','Redmi 13C 128GB',92,129,4,2,15]
 ];
 let R=[
 ['R-1041','María Pérez','Samsung A12','Cambio de pantalla','José',0,35,10],
@@ -163,7 +163,9 @@ let K=[
 {n:'Ana Torres',p:10,r:[]},
 {n:'Luisa Gómez',p:30,r:['Jorge Silva']}
 ];
-const PR=[['Reparación de pantalla',10],['Otras reparaciones',5],['Compra de teléfono',15],['Cada referido que compra',10]];
+const PR=[['Reparación de pantalla',10],['Otras reparaciones',5],['Cada referido que compra',10]];
+const CATS=()=>[...new Set(P.map(p=>p[1]))];
+const pform=e=>{const p=e!=null?P[e]:['','','',0,0,0,0,0];return `<div class="card" style="margin-bottom:14px;border-color:var(--or)"><h2>${e!=null?'Editar '+esc(p[0]):'Agregar producto nuevo'}</h2><div class="two" style="gap:12px"><div><label>Categoría<select id="np-c">${CATS().map(c=>`<option ${c===p[1]?'selected':''}>${esc(c)}</option>`).join('')}<option value="__n">+ Categoría nueva…</option></select></label><label>Categoría nueva (si la escogiste)<input id="np-cn" placeholder="Ej: Cables"></label><label>Nombre del producto<input id="np-n" value="${esc(p[2])}" placeholder="Ej: Cable tipo C 1 metro"></label><label>Puntos que gana el cliente al comprarlo<input id="np-p" type="number" min="0" step="1" value="${p[7]}"></label></div><div><label>Costo en dólares (lo que te costó)<input id="np-k" type="number" min="0" step="0.01" value="${p[3]||''}" placeholder="0"></label><label>Precio de venta en dólares<input id="np-v" type="number" min="0" step="0.01" value="${p[4]||''}" placeholder="0"></label><label>Cantidad que tienes<input id="np-s" type="number" min="0" step="1" value="${p[5]||''}" placeholder="0"></label><label>Avisarme cuando queden (mínimo)<input id="np-m" type="number" min="0" step="1" value="${p[6]||''}" placeholder="0"></label></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-np="${e!=null?e:'n'}">${e!=null?'Guardar cambios':'Guardar producto'}</button><button class="btn s" data-npx>Cancelar</button></div><p class="mark">${e!=null?'Para sumar mercancía que llegó, cambia la cantidad.':'El código se pone solo. El precio en '+loc()+' sale de la tasa del día.'}</p></div>`};
 const CJ=[['Vidrio templado',20],['Forro de silicón',30],['Cargador 25W',50],['20% de descuento (tope $15)',50]];
 let MV=[['Dionar G.','+10','Refirió a María Pérez, que reparó su pantalla'],['Rosa Méndez','+5','Mantenimiento Huawei Y9'],['Luisa Gómez','−20','Canjeó un vidrio templado']];
 let G=[
@@ -199,11 +201,11 @@ ${late().length?`<div class="li"><div><b>${late().length} pagos de crédito venc
 <div class="tw"><div class="card"><h2>Ventas de la semana</h2><div class="hb">${[['Lun',210],['Mar',180],['Mié',245],['Jue',160],['Vie',320],['Sáb',390],['Hoy',286]].map(d=>`<div><span>${d[0]}</span><em style="width:${d[1]/390*100}%;${d[0]==='Hoy'?'background:var(--or)':''}"></em><span class="n">${usd(d[1])}</span></div>`).join('')}</div></div>
 <div class="card"><h2>Movimientos recientes</h2><div class="list">${[['Venta','Vidrio templado + forro','8',1],['Taller','R-1047 entregado y pagado','12',1],['Venta','Redmi 13C 128GB','129',1],['Abono','R-1044 abonó','20',1]].map(m=>`<div class="li"><div><b>${m[1]}</b><small>${m[0]} · vendedora1</small></div><span class="n">${usd(+m[2])}</span></div>`).join('')}</div></div></div></main>`},
 pos:()=>{const t=S.cart.reduce((a,c)=>a+c[4]*c.q,0);return `<main class="g"><h1>Vender</h1><p class="sub">Toca un producto para agregarlo. El precio se guarda en dólares y se muestra en ${loc()} a la tasa del día.</p>
-<div class="tw"><div class="card"><input placeholder="Buscar por código, nombre o escanear…" aria-label="Buscar" style="margin-bottom:12px"><div class="prods">${P.map((p,i)=>`<button class="pr" data-add="${i}"><small>${p[0]} · ${p[1]}</small><b>${esc(p[2])}</b><span>${usd(p[4])}</span> <small>· ${bs(p[4])}</small><br><small>${p[5]} en stock</small></button>`).join('')}</div></div>
+<div class="tw"><div class="card"><input placeholder="Buscar por código, nombre o escanear…" aria-label="Buscar" style="margin-bottom:12px"><div class="prods">${P.map((p,i)=>`<button class="pr" data-add="${i}"><small>${p[0]} · ${p[1]}</small><b>${esc(p[2])}</b><span>${usd(p[4])}</span> <small>· ${bs(p[4])}</small><br><small>${p[5]} en stock${p[7]?` · +${p[7]} pts`:''}</small></button>`).join('')}</div></div>
 <div class="card cart"><h2>Venta actual</h2><label>Cliente<input value="V-20155400 · María Pérez"></label><div class="list">${S.cart.length?S.cart.map((c,i)=>`<div class="li"><div><b>${esc(c[2])}</b><small>${c.q} × ${usd(c[4])}</small></div><button class="btn s" data-rm="${i}" aria-label="Quitar">−</button></div>`).join(''):'<p class="mark">Agrega productos de la izquierda.</p>'}</div>
-<div class="tot"><span>Total</span><span>${usd(t)}</span></div><div class="mark" style="margin:0">${bs(t)}</div>
+<div class="tot"><span>Total</span><span>${usd(t)}</span></div><div class="mark" style="margin:0">${bs(t)}${S.cart.length?` · el cliente gana <b>${S.cart.reduce((a,c)=>a+(c[7]||0)*c.q,0)} puntos</b>`:''}</div>
 <div class="pays">${(S.cur==='COP'?['Efectivo $','Efectivo pesos','Nequi','Bancolombia','Transferencia','Zelle']:['Efectivo $','Efectivo Bs','Pago móvil','Punto','Zelle','Binance']).map(p=>`<button data-pay="${p}" class="${S.pay===p?'on':''}">${p}</button>`).join('')}</div>
-<button class="btn" style="width:100%" data-sell>Cobrar ${usd(t)}</button><p class="mark">Al cobrar: descuenta stock, entra a la caja y puede mandar el recibo por WhatsApp.</p></div></div></main>`},
+<button class="btn" style="width:100%" data-sell>Cobrar ${usd(t)}</button><p class="mark">Al cobrar: descuenta stock, entra a la caja, suma los puntos al cliente y puede mandar el recibo por WhatsApp.</p></div></div></main>`},
 tal:()=>`<main class="g"><h1>Taller</h1><p class="sub">Cada equipo es una tarjeta que avanza de columna. Al recibirlo se toman fotos, se registra el abono y queda la garantía.</p>
 <div class="kan">${ST.map((s,i)=>{const it=R.filter(r=>r[5]===i);return `<div class="col"><h3><span>${s}</span><span class="tag">${it.length}</span></h3>${it.map(r=>{const k=R.indexOf(r),saldo=r[6]-r[7];return `<div class="tk"><b>${r[2]}</b><small>${r[0]} · ${esc(r[1])}</small><small>${r[3]} · Téc. ${r[4]}</small>
 <div class="ph"><span>foto</span><span>foto</span></div>
@@ -215,10 +217,11 @@ Servicio: ${r[3]}
 Saldo pendiente: ${usd(r[6]-r[7])} (${bs(r[6]-r[7])})
 Garantía: 30 días desde la entrega.`}</div><p class="mark">En el sistema real este botón abre WhatsApp con el mensaje escrito.</p></div>
 <div class="card"><h2>Equipos abandonados</h2><div class="list"><div class="li"><div><b>BLU Studio Mega</b><small>R-0988 · Listo hace 64 días</small></div><span class="tag r">+60 días</span></div><div class="li"><div><b>Samsung J7 Prime</b><small>R-1003 · Listo hace 37 días</small></div><span class="tag o">+30 días</span></div></div></div></div>`})():'<p class="mark">Toca WhatsApp en una tarjeta para ver el mensaje automático.</p>'}</main>`,
-inv:()=>{const own=S.rol==='admin';return `<main class="g"><h1>Inventario</h1><p class="sub">Precio en dólares, ${loc()} automáticos. ${own?'Solo el dueño ve costo y margen.':'Este usuario no ve costos.'} Lo marcado en rojo está en o por debajo del mínimo.</p>
+inv:()=>{const own=S.rol==='admin';return `<main class="g"><h1>Inventario</h1><p class="sub">Precio en dólares, ${loc()} automáticos. ${own?'Solo el dueño ve costo y margen.':'Este usuario no ve costos.'} Lo marcado en rojo está en o por debajo del mínimo. La columna Puntos es lo que gana el cliente al comprar ese producto.</p>
+${own?(S.np!=null?pform(S.np==='n'?null:S.np):`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" data-npo>+ Agregar producto</button><button class="btn s" data-xl>Subir muchos desde Excel</button></div>${S.xl?`<div class="card" style="margin-bottom:14px"><h2>Carga inicial desde Excel</h2><p class="sub" style="margin:0">Llenas la plantilla (una fila por producto: categoría, nombre, costo, precio, cantidad, mínimo y puntos), la subes aquí y el sistema crea todos los productos de una vez. En esta maqueta el botón es de muestra.</p></div>`:''}`):''}
 ${own&&low().length?`<div class="card" style="margin-bottom:14px;border-color:var(--or)"><h2>Pedido sugerido al proveedor</h2><div class="list">${low().map(p=>`<div class="li"><div><b>${esc(p[2])}</b><small>Hay ${p[5]}, mínimo ${p[6]}</small></div><span class="n">Pedir ${p[6]*2-p[5]} · ${usd((p[6]*2-p[5])*p[3])}</span></div>`).join('')}</div></div>`:''}
-<div class="card wrap"><table><tr><th>Código</th><th>Producto</th>${own?'<th class="n">Costo</th>':''}<th class="n">Precio</th><th class="n">${S.cur}</th>${own?'<th class="n">Margen</th>':''}<th class="n">Stock</th></tr>
-${P.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</small></td><td>${esc(p[2])}</td>${own?`<td class="n">${usd(p[3])}</td>`:''}<td class="n">${usd(p[4])}</td><td class="n">${bs(p[4])}</td>${own?`<td class="n">${Math.round((p[4]-p[3])/p[4]*100)}%</td>`:''}<td class="n">${p[5]<=p[6]?`<span class="tag r">${p[5]}</span>`:p[5]}</td></tr>`).join('')}</table></div></main>`},
+<div class="card wrap"><table><tr><th>Código</th><th>Producto</th>${own?'<th class="n">Costo</th>':''}<th class="n">Precio</th><th class="n">${S.cur}</th>${own?'<th class="n">Margen</th>':''}<th class="n">Stock</th><th class="n">Puntos</th>${own?'<th></th>':''}</tr>
+${P.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</small></td><td>${esc(p[2])}</td>${own?`<td class="n">${usd(p[3])}</td>`:''}<td class="n">${usd(p[4])}</td><td class="n">${bs(p[4])}</td>${own?`<td class="n">${Math.round((p[4]-p[3])/p[4]*100)}%</td>`:''}<td class="n">${p[5]<=p[6]?`<span class="tag r">${p[5]}</span>`:p[5]}</td><td class="n">${p[7]?`<span class="tag k">+${p[7]}</span>`:'—'}</td>${own?`<td><button class="btn s" data-npe="${P.indexOf(p)}" style="min-height:36px;padding:6px 10px">Editar</button></td>`:''}</tr>`).join('')}</table></div></main>`},
 caja:()=>{const L=S.cur==='COP',m=[['Efectivo $',120,120],[L?'Efectivo pesos':'Efectivo Bs',38,36],[L?'Nequi':'Pago móvil',64,64],[L?'Bancolombia':'Punto',41,41],['Zelle',23,23]],e=m.reduce((a,x)=>a+x[1],0),c=m.reduce((a,x)=>a+x[2],0);return `<main class="g"><h1>Cierre de caja</h1><p class="sub">Al final del día el sistema dice cuánto debería haber por cada método, y la persona cuenta lo que hay. Si no cuadra, queda registrado quién cerró.</p>
 <div class="kp"><div><span>Esperado</span><b>${usd(e)}</b></div><div><span>Contado</span><b>${usd(c)}</b></div><div><span>Diferencia</span><b class="${c<e?'dn':'up'}">${usd(c-e)}</b><i>${c<e?'Faltante en '+m[1][0].toLowerCase():'Cuadra'}</i></div></div>
 <div class="card wrap"><table><tr><th>Método</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Diferencia</th></tr>${m.map(x=>`<tr><td>${x[0]}</td><td class="n">${usd(x[1])}</td><td class="n">${usd(x[2])}</td><td class="n ${x[2]<x[1]?'dn':''}">${x[2]-x[1]?usd(x[2]-x[1]):'—'}</td></tr>`).join('')}</table><button class="btn" style="margin-top:14px">Cerrar caja de hoy</button></div></main>`},
@@ -232,8 +235,8 @@ Cuota: ${usd(Math.min(sel.cu,due(sel)))} · Saldo pendiente: ${usd(due(sel))} ($
 Puede pasar por la tienda a abonar o pagar por transferencia. ¡Gracias!</div><p class="mark">En el sistema real, "Recordar" abre WhatsApp con este mensaje escrito y tú le das enviar. Queda anotado que se le avisó y cuándo.</p></div>`:`<div class="card"><h2>Aviso al dueño</h2><div class="list">${lt.length?lt.map(x=>`<div class="li"><div><b>${esc(x.c)}</b><small>${esc(x.q)} · debe ${usd(due(x))}</small></div><span class="tag ${est(x)[0]}">${est(x)[1]}</span></div>`).join(''):'<p class="mark">Nadie atrasado hoy.</p>'}</div><p class="mark">Al abrir el sistema cada mañana sale esta lista en Inicio. Toca "Recordar" para ver el mensaje al cliente.</p></div>`}
 <div class="card"><h2>Abonos de ${esc((sel||C[0]).c)}</h2><div class="list">${(sel||C[0]).ab.length?[...(sel||C[0]).ab].reverse().map(b=>`<div class="li"><div><b>Abono</b><small>${fd(b[0])}</small></div><span class="n">${usd(b[1])}</span></div>`).join(''):'<p class="mark">Todavía no ha abonado.</p>'}</div><p class="mark">Cada abono entra a la caja del día y baja el saldo. Al llegar a cero, el crédito se cierra solo.</p></div></div></main>`},
 pts:()=>{const sel=S.pk!=null?K[S.pk]:null;return `<main class="g"><h1>Puntos y referidos: el cliente que te trae clientes, gana</h1><p class="sub">Cada compra o reparación suma puntos. Si alguien llega diciendo "me mandó fulano" y compra, fulano gana puntos extra. Con 50 puntos se canjean por un artículo o un descuento.</p>
-<div class="two"><div class="card"><h2>Reglas (las pones tú)</h2><div class="list">${PR.map(r=>`<div class="li"><div><b>${r[0]}</b></div><span class="tag k">+${r[1]} pts</span></div>`).join('')}</div><p class="mark">Los puntos vencen a los 6 meses. El referido cuenta solo si compra o repara.</p></div>
-<div class="card"><h2>Registrar referido</h2><label>Llegó (cliente nuevo)<input id="in-rn" value="María Pérez"></label><label>Lo mandó<select id="in-rf">${K.map((k,i)=>`<option value="${i}">${esc(k.n)}</option>`).join('')}</select></label><label>Qué hizo<select><option>Reparación de pantalla</option><option>Compra de teléfono</option><option>Compra de accesorio</option></select></label><button class="btn" data-rf style="width:100%">Sumar 10 puntos a quien lo refirió</button></div></div>
+<div class="two"><div class="card"><h2>Reglas (las pones tú)</h2><p class="sub" style="margin:0 0 8px"><b>Productos:</b> cada uno trae sus puntos. Se ponen en Inventario, al agregar o editar el producto.</p><button class="btn s" data-v="inv" style="margin-bottom:10px">Poner puntos a los productos</button><p class="sub" style="margin:0 0 6px"><b>Servicios y referidos:</b> cámbialos aquí.</p><div class="list">${PR.map((r,i)=>`<div class="li"><div><b>${r[0]}</b></div>${S.rol==='admin'?`<input data-pr="${i}" type="number" min="0" value="${r[1]}" aria-label="Puntos por ${r[0]}" style="width:80px;min-height:36px">`:`<span class="tag k">+${r[1]} pts</span>`}</div>`).join('')}</div><p class="mark">Los puntos vencen a los 6 meses. El referido cuenta solo si compra o repara.</p></div>
+<div class="card"><h2>Registrar referido</h2><label>Llegó (cliente nuevo)<input id="in-rn" value="María Pérez"></label><label>Lo mandó<select id="in-rf">${K.map((k,i)=>`<option value="${i}">${esc(k.n)}</option>`).join('')}</select></label><label>Qué hizo<select><option>Reparación de pantalla</option><option>Compra de teléfono</option><option>Compra de accesorio</option></select></label><button class="btn" data-rf style="width:100%">Sumar ${PR[2][1]} puntos a quien lo refirió</button></div></div>
 <div class="card wrap" style="margin-top:14px"><h2>Clientes con puntos</h2><table><tr><th>Cliente</th><th>Referidos</th><th>Puntos</th><th style="width:30%">Hacia 50</th><th></th></tr>
 ${[...K].map((k,i)=>[k,i]).sort((a,b)=>b[0].p-a[0].p).map(([k,i])=>`<tr><td><b>${esc(k.n)}</b></td><td>${k.r.length?`${k.r.length} · <small style="color:var(--mut)">${esc(k.r.join(', '))}</small>`:'—'}</td><td><b>${k.p}</b></td><td><div style="background:var(--soft);border-radius:6px;height:12px"><div style="height:12px;border-radius:6px;width:${Math.min(100,k.p/50*100)}%;background:${k.p>=50?'var(--or)':'var(--sky)'}"></div></div></td><td><button class="btn ${k.p>=50?'':'s'}" data-pk="${i}" style="min-height:36px;padding:6px 10px">${k.p>=50?'Canjear':'Ver'}</button></td></tr>`).join('')}</table></div>
 <div class="two" style="margin-top:14px"><div class="card"><h2>${sel?`Canjear puntos de ${esc(sel.n)} (${sel.p} pts)`:'Catálogo de canje'}</h2><div class="list">${CJ.map((c,j)=>`<div class="li"><div><b>${c[0]}</b><small>${c[1]} puntos</small></div>${sel?`<button class="btn ${sel.p>=c[1]?'':'s lock'}" data-cj="${j}" ${sel.p>=c[1]?'':'disabled'} style="min-height:36px;padding:6px 10px">${sel.p>=c[1]?'Canjear':`Faltan ${c[1]-sel.p}`}</button>`:`<span class="tag">${c[1]} pts</span>`}</div>`).join('')}</div><p class="mark">${sel?'Al canjear, el artículo sale del inventario a costo cero y se restan los puntos.':'Toca "Ver" o "Canjear" en un cliente para canjear sus puntos.'}</p></div>
@@ -269,7 +272,7 @@ aj:()=>`<main class="g"><h1>Ajustes del negocio</h1><p class="sub">Marca, datos 
 };
 function draw(){if(!ok(S.v))S.v='inicio';$('#app').innerHTML=V[S.v]();head()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.v){S.v=d.v;S.wa=null;S.cr=null;S.pk=null;scrollTo(0,0)}
+if(d.v){S.v=d.v;S.wa=null;S.cr=null;S.pk=null;S.np=null;S.xl=0;scrollTo(0,0)}
 else if(d.add){const p=P[+d.add],f=S.cart.find(c=>c[0]===p[0]);f?f.q++:S.cart.push(Object.assign([...p],{q:1}))}
 else if(d.rm){const c=S.cart[+d.rm];--c.q||S.cart.splice(+d.rm,1)}
 else if(d.pay)S.pay=d.pay;
@@ -278,14 +281,21 @@ else if(d.mv){R[+d.mv][5]++}
 else if(d.wa)S.wa=+d.wa;
 else if(d.ab){const x=C[+d.ab],m=Math.min(x.cu,due(x));x.ab.push([0,m]);x.nx+=x.f;if(x.nx<1&&due(x))x.nx=Math.max(x.nx,1);S.cr=+d.ab}
 else if(d.rc)S.cr=+d.rc;
-else if('rf' in d){const i=+($('#in-rf')||{value:0}).value,k=K[i],nn=(($('#in-rn')||{}).value||'Cliente nuevo').trim();k.p+=10;k.r.push(nn);MV.unshift([k.n,'+10','Refirió a '+nn+', que hizo su primera compra']);S.pk=i}
+else if('rf' in d){const i=+($('#in-rf')||{value:0}).value,k=K[i],nn=(($('#in-rn')||{}).value||'Cliente nuevo').trim();const rp=PR[2][1];k.p+=rp;k.r.push(nn);MV.unshift([k.n,'+'+rp,'Refirió a '+nn+', que hizo su primera compra']);S.pk=i}
 else if(d.pk)S.pk=+d.pk;
+else if('npo' in d){S.np='n';S.xl=0}
+else if(d.npe){S.np=+d.npe;scrollTo(0,0)}
+else if('npx' in d)S.np=null;
+else if('xl' in d)S.xl=!S.xl;
+else if(d.np){const g=id=>($('#'+id)||{}).value||'',n=g('np-n').trim();let c=g('np-c');if(c==='__n')c=g('np-cn').trim()||'Otros';if(!n){$('#np-n').focus();return}const vals=[c,n,+g('np-k')||0,+g('np-v')||0,+g('np-s')||0,+g('np-m')||0];
+if(d.np==='n'){const pre=(c.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,3),num=P.filter(p=>p[0].startsWith(pre)).length+1;P.push([pre+'-'+String(num).padStart(3,'0'),...vals,Math.max(0,Math.round(+g('np-p')||0))])}
+else{const p=P[+d.np];p.splice(1,7,...vals,Math.max(0,Math.round(+g('np-p')||0)))}S.np=null}
 else if(d.gp)S.gp=d.gp;
 else if('ga' in d){const m=+(($('#in-gm')||{}).value||0);if(m>0){G.push({d:0,c:$('#in-gc').value,q:($('#in-gq').value||$('#in-gc').value).trim(),m,p:$('#in-gp').value})}}
 else if(d.cj){const k=K[S.pk],c=CJ[+d.cj];if(k.p>=c[1]){k.p-=c[1];MV.unshift([k.n,'−'+c[1],'Canjeó: '+c[0]])}}
 else if('reset' in d){S.logo='';save()}
 else return;draw()});
-document.addEventListener('input',e=>{if(e.target.id==='in-n'){S.name=e.target.value||'Tu Negocio';save();head()}if(e.target.id==='in-r'){S.rates[S.cur]=+e.target.value||rt();save();head()}});
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pr!=null){PR[+e.target.dataset.pr][1]=Math.max(0,Math.round(+e.target.value||0));return}if(e.target.id==='in-n'){S.name=e.target.value||'Tu Negocio';save();head()}if(e.target.id==='in-r'){S.rates[S.cur]=+e.target.value||rt();save();head()}});
 document.addEventListener('change',e=>{if(e.target.id==='in-c'){S.cur=e.target.value;save();draw();return}if(e.target.id==='in-l'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{S.logo=r.result;save();head()};r.readAsDataURL(e.target.files[0])}});
 $('#rol').value=S.rol;$('#rol').addEventListener('change',e=>{S.rol=e.target.value;draw()});
 draw();
