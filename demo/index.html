@@ -315,7 +315,7 @@ else return;draw()});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.pr!=null){PR[+e.target.dataset.pr][1]=Math.max(0,Math.round(+e.target.value||0));return}if(e.target.id==='in-n'){S.name=e.target.value||'Tu Negocio';save();head()}if(e.target.id==='in-r'){S.rates[S.cur]=+e.target.value||rt();save();head()}});
 document.addEventListener('change',e=>{if(e.target.id==='in-c'){S.cur=e.target.value;save();draw();return}if(e.target.id==='in-l'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{S.logo=r.result;save();head()};r.readAsDataURL(e.target.files[0])}});
 $('#rol').value=S.rol;$('#rol').addEventListener('change',e=>{S.rol=e.target.value;draw()});
-if(FRESH){S.name='Mi negocio';S.rol='admin'}
+if(FRESH){if(!S.ok)S.name='Mi negocio';S.rol='admin'}
 draw();
 }
 </script>
