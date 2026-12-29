@@ -109,9 +109,9 @@ const mark=(id,bg)=>`<svg viewBox="0 0 64 64" aria-label="ICG"><defs><linearGrad
 const lock=(id,dark)=>`<svg viewBox="0 0 300 80" aria-label="ICG Inversiones Carlos García" style="max-width:100%;height:auto"><g transform="translate(0 8)">${mark(id).replace('<svg viewBox="0 0 64 64" aria-label="ICG">','<svg x="0" y="0" width="64" height="64" viewBox="0 0 64 64">')}</g><text x="76" y="46" font-family="Outfit,Inter,sans-serif" font-weight="700" font-style="italic" font-size="42" fill="${dark?'#fff':'#0b1220'}" letter-spacing="1">ICG</text><text x="78" y="64" font-family="Inter,sans-serif" font-weight="600" font-size="11.5" fill="${dark?'#c9d3de':'#566479'}">INVERSIONES CARLOS GARCÍA</text><rect x="167" y="20" width="120" height="3" rx="1.5" fill="#ffc21a"/><text x="168" y="36" font-family="Inter,sans-serif" font-size="10.5" font-style="italic" fill="#ffc21a">Soluciones móviles</text></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=q=>document.querySelector(q);
-const usd=n=>'$'+n.toLocaleString('es',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
-const rt=()=>S.rates[S.cur],loc=()=>S.cur==='COP'?'pesos':'bolívares';
-const bs=n=>S.cur+' '+Math.round(n*rt()).toLocaleString('es');
+const FX=3800,cp=n=>Math.round(n*FX),usd=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n*FX/100)*100).toLocaleString('es-CO');
+const rt=()=>S.rates[S.cur],loc=()=>'dólares';
+const bs=n=>'US$ '+(n*FX/S.rates.COP).toLocaleString('es',{minimumFractionDigits:2,maximumFractionDigits:2});
 const M=[
 ['inicio','Inicio',['admin','tec','ven']],
 ['pos','Vender',['admin','tec','ven']],
@@ -127,24 +127,40 @@ const M=[
 ['aj','Ajustes',['admin']]
 ];
 let P=[
-['CRG-001','Cargadores','Cargador Samsung 25W tipo C',4.5,9,34,10,5],
-['CRG-002','Cargadores','Cargador iPhone 20W',7,14,12,8,5],
-['PAN-010','Pantallas','Pantalla Samsung A12',18,35,6,4,10],
-['PAN-014','Pantallas','Pantalla Redmi Note 11',22,42,2,4,10],
-['FOR-003','Forros','Forro silicón Redmi Note 13',1.5,5,48,15,2],
-['VID-002','Vidrios','Vidrio templado universal 6.5"',0.6,3,80,30,1],
-['AUD-007','Audio','Audífonos Bluetooth TWS',6,13,3,6,5],
-['BAT-005','Baterías','Batería Samsung A10',5,12,9,5,5],
-['TEL-021','Teléfonos','Redmi 13C 128GB',92,129,4,2,15]
+['CRG-001','Cargadores','Cargador Citrux tipo C 4A',9000/FX,20000/FX,12,5,2],
+['CRG-002','Cargadores','Cargador Citrux V8 4A',9000/FX,20000/FX,10,5,2],
+['CRG-003','Cargadores','Cargador Samsung tipo C 25W',13000/FX,25000/FX,8,4,2],
+['CRG-004','Cargadores','Cargador Samsung tipo C 45W',18000/FX,35000/FX,5,3,4],
+['CRG-005','Cargadores','Cargador Samsung tipo C 67W',25000/FX,45000/FX,3,2,4],
+['CRG-006','Cargadores','Cargador iPhone 15W',15000/FX,25000/FX,6,3,2],
+['CRG-007','Cargadores','Cargador iPhone 25W',18000/FX,32000/FX,5,3,3],
+['CRG-008','Cargadores','Cargador iPhone 35W',23000/FX,40000/FX,2,2,4],
+['CRG-009','Cargadores','Cargador iPhone 45W',28000/FX,45000/FX,3,2,4],
+['CAB-001','Cables','Cable Citrux USB-C 3A',4000/FX,10000/FX,25,10,1],
+['CAB-002','Cables','Cable Citrux V8 3A',4000/FX,10000/FX,20,10,1],
+['CAB-003','Cables','Cable Citrux USB-C 5A',6000/FX,12000/FX,15,6,1],
+['CAB-004','Cables','Cable Citrux USB-C 6A',8000/FX,14000/FX,6,4,1],
+['CAB-005','Cables','Cable Samsung USB-C',8000/FX,15000/FX,10,5,2],
+['CAB-006','Cables','Cable iPhone USB a Lightning',8000/FX,15000/FX,9,4,2],
+['CAB-007','Cables','Cable iPhone C a C',8000/FX,15000/FX,8,4,2],
+['CAB-008','Cables','Cable iPhone C a Lightning',8000/FX,15000/FX,7,4,2],
+['VID-001','Vidrios','Vidrio templado 21D',2500.0/FX,8000/FX,60,20,1],
+['VID-002','Vidrios','Vidrio templado blindado',4500.0/FX,10000/FX,25,10,1],
+['AUD-001','Audífonos','Audífonos de cable Batri',4000/FX,10000/FX,15,6,1],
+['AUD-002','Audífonos','Audífonos inalámbricos Batri 212',13000/FX,25000/FX,6,4,2],
+['AUD-003','Audífonos','Audífonos inalámbricos Batri 308',25000/FX,45000/FX,2,2,4],
+['FOR-001','Forros','Forro de silicón',8000/FX,18000/FX,30,10,2],
+['FOR-002','Forros','Forro Transformers',10000/FX,20000/FX,12,5,2],
+['FOR-003','Forros','Forro TPU',6000/FX,15000/FX,20,8,2]
 ];
 let R=[
-['R-1041','María Pérez','Samsung A12','Cambio de pantalla','José',0,35,10],
-['R-1042','Carlos Rojas','Redmi Note 11','Pin de carga','José',1,15,0],
-['R-1043','Ana Torres','Motorola G32','Cuenta Google','Luis',2,10,10],
-['R-1044','Pedro Díaz','iPhone 11','Cambio de batería','Luis',3,40,20],
-['R-1045','Luisa Gómez','Tecno Spark 10','Pantalla + táctil','José',4,38,15],
-['R-1046','Jorge Silva','Samsung A54','Actualización','Luis',4,8,0],
-['R-1047','Rosa Méndez','Huawei Y9','Mantenimiento','José',5,12,12]
+['R-1041','María Pérez','Samsung A12','Cambio de pantalla','José',0,110000/FX,40000/FX],
+['R-1042','Carlos Rojas','Redmi 15C','Pin de carga tipo C','José',1,35000/FX,0],
+['R-1043','Ana Torres','Tecno Spark 2024','Cambio de pantalla','José',2,110000/FX,50000/FX],
+['R-1044','Pedro Díaz','Samsung A15','Lógica de carga tipo C','José',3,45000/FX,20000/FX],
+['R-1045','Luisa Gómez','Tecno Go 1','Cambio de pantalla','José',4,115000/FX,60000/FX],
+['R-1046','Jorge Silva','Tecno 8C','Pin de carga V8','José',4,20000/FX,0],
+['R-1047','Rosa Méndez','Redmi 12','Mantenimiento teléfono mojado','José',5,15000/FX,15000/FX]
 ];
 const DAY=864e5,T0=new Date();T0.setHours(0,0,0,0);
 const fd=o=>{const d=new Date(T0.getTime()+o*DAY);return d.toLocaleDateString('es',{weekday:'short',day:'numeric',month:'short'})};
@@ -164,10 +180,28 @@ let K=[
 {n:'Ana Torres',p:10,r:[]},
 {n:'Luisa Gómez',p:30,r:['Jorge Silva']}
 ];
+const SV=[
+['Cambio de pantalla','Tecno Spark 2023',60000/FX,110000/FX],
+['Cambio de pantalla','Tecno Spark 2024',60000/FX,110000/FX],
+['Cambio de pantalla','Tecno Go 1',65000/FX,115000/FX],
+['Cambio de pantalla','Samsung A12',55000/FX,110000/FX],
+['Cambio de pantalla','Samsung A22',55000/FX,115000/FX],
+['Cambio de pantalla','Samsung A15',60000/FX,120000/FX],
+['Cambio de pantalla','Samsung A16',60000/FX,120000/FX],
+['Cambio de pantalla','Redmi 12',55000/FX,110000/FX],
+['Cambio de pantalla','Redmi 15C',60000/FX,120000/FX],
+['Pin de carga V8','Tecno 8C',3000/FX,20000/FX],
+['Pin de carga V8','Tecno 2023',3000/FX,20000/FX],
+['Pin de carga tipo C','Redmi 15C',8000/FX,35000/FX],
+['Pin de carga tipo C','Samsung A15',8000/FX,35000/FX],
+['Lógica de carga V8','Varios',18000/FX,35000/FX],
+['Lógica de carga tipo C','Varios',25000/FX,45000/FX],
+['Mantenimiento teléfono mojado','Varios',0/FX,15000/FX]
+];
 const PR=[['Reparación de pantalla',10],['Otras reparaciones',5],['Cada referido que compra',10]];
 const CATS=()=>[...new Set(P.map(p=>p[1]))];
-const pform=e=>{const p=e!=null?P[e]:['','','',0,0,0,0,0];return `<div class="card" style="margin-bottom:14px;border-color:var(--or)"><h2>${e!=null?'Editar '+esc(p[0]):'Agregar producto nuevo'}</h2><div class="two" style="gap:12px"><div><label>Categoría<select id="np-c">${CATS().map(c=>`<option ${c===p[1]?'selected':''}>${esc(c)}</option>`).join('')}<option value="__n">+ Categoría nueva…</option></select></label><label>Categoría nueva (si la escogiste)<input id="np-cn" placeholder="Ej: Cables"></label><label>Nombre del producto<input id="np-n" value="${esc(p[2])}" placeholder="Ej: Cable tipo C 1 metro"></label><label>Puntos que gana el cliente al comprarlo<input id="np-p" type="number" min="0" step="1" value="${p[7]}"></label></div><div><label>Costo en dólares (lo que te costó)<input id="np-k" type="number" min="0" step="0.01" value="${p[3]||''}" placeholder="0"></label><label>Precio de venta en dólares<input id="np-v" type="number" min="0" step="0.01" value="${p[4]||''}" placeholder="0"></label><label>Cantidad que tienes<input id="np-s" type="number" min="0" step="1" value="${p[5]||''}" placeholder="0"></label><label>Avisarme cuando queden (mínimo)<input id="np-m" type="number" min="0" step="1" value="${p[6]||''}" placeholder="0"></label></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-np="${e!=null?e:'n'}">${e!=null?'Guardar cambios':'Guardar producto'}</button><button class="btn s" data-npx>Cancelar</button></div><p class="mark">${e!=null?'Para sumar mercancía que llegó, cambia la cantidad.':'El código se pone solo. El precio en '+loc()+' sale de la tasa del día.'}</p></div>`};
-const CJ=[['Vidrio templado',20],['Forro de silicón',30],['Cargador 25W',50],['20% de descuento (tope $15)',50]];
+const pform=e=>{const p=e!=null?P[e]:['','','',0,0,0,0,0];return `<div class="card" style="margin-bottom:14px;border-color:var(--or)"><h2>${e!=null?'Editar '+esc(p[0]):'Agregar producto nuevo'}</h2><div class="two" style="gap:12px"><div><label>Categoría<select id="np-c">${CATS().map(c=>`<option ${c===p[1]?'selected':''}>${esc(c)}</option>`).join('')}<option value="__n">+ Categoría nueva…</option></select></label><label>Categoría nueva (si la escogiste)<input id="np-cn" placeholder="Ej: Cables"></label><label>Nombre del producto<input id="np-n" value="${esc(p[2])}" placeholder="Ej: Cable tipo C 1 metro"></label><label>Puntos que gana el cliente al comprarlo<input id="np-p" type="number" min="0" step="1" value="${p[7]}"></label></div><div><label>Costo en pesos (lo que te costó)<input id="np-k" type="number" min="0" step="500" value="${p[3]?cp(p[3]):''}" placeholder="0"></label><label>Precio de venta en pesos<input id="np-v" type="number" min="0" step="500" value="${p[4]?cp(p[4]):''}" placeholder="0"></label><label>Cantidad que tienes<input id="np-s" type="number" min="0" step="1" value="${p[5]||''}" placeholder="0"></label><label>Avisarme cuando queden (mínimo)<input id="np-m" type="number" min="0" step="1" value="${p[6]||''}" placeholder="0"></label></div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-np="${e!=null?e:'n'}">${e!=null?'Guardar cambios':'Guardar producto'}</button><button class="btn s" data-npx>Cancelar</button></div><p class="mark">${e!=null?'Para sumar mercancía que llegó, cambia la cantidad.':'El código se pone solo. El precio en dólares sale de la tasa del día.'}</p></div>`};
+const CJ=[['Vidrio templado 21D',20],['Forro TPU',30],['Cargador Citrux tipo C',50],['20% de descuento (tope $50.000)',50]];
 let MV=[['Dionar G.','+10','Refirió a María Pérez, que reparó su pantalla'],['Rosa Méndez','+5','Mantenimiento Huawei Y9'],['Luisa Gómez','−20','Canjeó un vidrio templado']];
 let G=[
 {d:-17,c:'Alquiler',q:'Alquiler del local, diciembre',m:120,p:'Efectivo $'},
@@ -199,10 +233,10 @@ inicio:()=>{if(FRESH){const T=[['Agregar tus productos',P.length,'inv','Ve a Inv
 <div class="list">${lis?`<div class="li"><div><b>${lis} equipos listos</b><small>Avisa por WhatsApp con un toque</small></div><button class="btn w" data-v="tal">Avisar</button></div>`:''}
 ${late().length?`<div class="li"><div><b>${late().length} pagos de crédito vencidos</b><small>${esc(late().map(x=>x.c).join(', '))}</small></div><button class="btn s" data-v="cre">Recordar</button></div>`:''}
 <div class="li"><div><b>${low().length} con stock bajo</b><small>${esc(low().map(p=>p[2]).slice(0,2).join(', '))}…</small></div><button class="btn s" data-v="inv">Ver</button></div></div></div>
-<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En ${loc()}</span><b>${bs(hoy)}</b><i>a tasa del día</i></div>${S.rol==='admin'?`<div><span>Ganancia neta del mes</span><b>${usd(GB.mes-G.reduce((a,g)=>a+g.m,0))}</b><i>${usd(GB.mes)} bruta − ${usd(G.reduce((a,g)=>a+g.m,0))} en gastos</i></div>`:''}<div><span>Por cobrar</span><b>${usd(C.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${late().length} pagos vencidos</i></div></div>
+<div class="kp"><div><span>Ventas hoy</span><b>${usd(hoy)}</b><i class="up">▲ 18% vs lunes pasado</i></div><div><span>En dólares</span><b>${bs(hoy)}</b><i>a tasa del día</i></div>${S.rol==='admin'?`<div><span>Ganancia neta del mes</span><b>${usd(GB.mes-G.reduce((a,g)=>a+g.m,0))}</b><i>${usd(GB.mes)} bruta − ${usd(G.reduce((a,g)=>a+g.m,0))} en gastos</i></div>`:''}<div><span>Por cobrar</span><b>${usd(C.reduce((a,x)=>a+due(x),0))}</b><i class="dn">${late().length} pagos vencidos</i></div></div>
 <div class="tw"><div class="card"><h2>Ventas de la semana</h2><div class="hb">${[['Lun',210],['Mar',180],['Mié',245],['Jue',160],['Vie',320],['Sáb',390],['Hoy',286]].map(d=>`<div><span>${d[0]}</span><em style="width:${d[1]/390*100}%;${d[0]==='Hoy'?'background:var(--or)':''}"></em><span class="n">${usd(d[1])}</span></div>`).join('')}</div></div>
-<div class="card"><h2>Movimientos recientes</h2><div class="list">${[['Venta','Vidrio templado + forro','8',1],['Taller','R-1047 entregado y pagado','12',1],['Venta','Redmi 13C 128GB','129',1],['Abono','R-1044 abonó','20',1]].map(m=>`<div class="li"><div><b>${m[1]}</b><small>${m[0]} · vendedora1</small></div><span class="n">${usd(+m[2])}</span></div>`).join('')}</div></div></div></main>`},
-pos:()=>{const t=S.cart.reduce((a,c)=>a+c[4]*c.q,0);return `<main class="g"><h1>Vender</h1><p class="sub">Toca un producto para agregarlo. El precio se guarda en dólares y se muestra en ${loc()} a la tasa del día.</p>
+<div class="card"><h2>Movimientos recientes</h2><div class="list">${[['Venta','Vidrio templado + forro','8',1],['Taller','R-1047 entregado y pagado','12',1],['Venta','Audífonos Batri 308',''+45000/FX,1],['Abono','R-1044 abonó','20',1]].map(m=>`<div class="li"><div><b>${m[1]}</b><small>${m[0]} · vendedora1</small></div><span class="n">${usd(+m[2])}</span></div>`).join('')}</div></div></div></main>`},
+pos:()=>{const t=S.cart.reduce((a,c)=>a+c[4]*c.q,0);return `<main class="g"><h1>Vender</h1><p class="sub">Toca un producto para agregarlo. Precios en pesos. Abajo sale en dólares, a la tasa del día.</p>
 <div class="tw"><div class="card"><input placeholder="Buscar por código, nombre o escanear…" aria-label="Buscar" style="margin-bottom:12px"><div class="prods">${P.length?'':'<p class="mark">Todavía no hay productos. <button class="btn s" data-v="inv">Agregar en Inventario</button></p>'}${P.map((p,i)=>`<button class="pr" data-add="${i}"><small>${p[0]} · ${p[1]}</small><b>${esc(p[2])}</b><span>${usd(p[4])}</span> <small>· ${bs(p[4])}</small><br><small>${p[5]} en stock${p[7]?` · +${p[7]} pts`:''}</small></button>`).join('')}</div></div>
 <div class="card cart"><h2>Venta actual</h2><label>Cliente<input value="V-20155400 · María Pérez"></label><div class="list">${S.cart.length?S.cart.map((c,i)=>`<div class="li"><div><b>${esc(c[2])}</b><small>${c.q} × ${usd(c[4])}</small></div><button class="btn s" data-rm="${i}" aria-label="Quitar">−</button></div>`).join(''):'<p class="mark">Agrega productos de la izquierda.</p>'}</div>
 <div class="tot"><span>Total</span><span>${usd(t)}</span></div><div class="mark" style="margin:0">${bs(t)}${S.cart.length?` · el cliente gana <b>${S.cart.reduce((a,c)=>a+(c[7]||0)*c.q,0)} puntos</b>`:''}</div>
@@ -219,11 +253,12 @@ Servicio: ${r[3]}
 Saldo pendiente: ${usd(r[6]-r[7])} (${bs(r[6]-r[7])})
 Garantía: 30 días desde la entrega.`}</div><p class="mark">En el sistema real este botón abre WhatsApp con el mensaje escrito.</p></div>
 <div class="card"><h2>Equipos abandonados</h2><div class="list"><div class="li"><div><b>BLU Studio Mega</b><small>R-0988 · Listo hace 64 días</small></div><span class="tag r">+60 días</span></div><div class="li"><div><b>Samsung J7 Prime</b><small>R-1003 · Listo hace 37 días</small></div><span class="tag o">+30 días</span></div></div></div></div>`})():'<p class="mark">Toca WhatsApp en una tarjeta para ver el mensaje automático.</p>'}</main>`,
-inv:()=>{const own=S.rol==='admin';return `<main class="g"><h1>Inventario</h1><p class="sub">Precio en dólares, ${loc()} automáticos. ${own?'Solo el dueño ve costo y margen.':'Este usuario no ve costos.'} Lo marcado en rojo está en o por debajo del mínimo. La columna Puntos es lo que gana el cliente al comprar ese producto.</p>
+inv:()=>{const own=S.rol==='admin';return `<main class="g"><h1>Inventario</h1><p class="sub">Precios en pesos, con su equivalente en dólares a la tasa del día. ${own?'Solo el dueño ve costo y margen.':'Este usuario no ve costos.'} Lo marcado en rojo está en o por debajo del mínimo. La columna Puntos es lo que gana el cliente al comprar ese producto.</p>
 ${own?(S.np!=null?pform(S.np==='n'?null:S.np):`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px"><button class="btn" data-npo>+ Agregar producto</button><button class="btn s" data-xl>Subir muchos desde Excel</button></div>${S.xl?`<div class="card" style="margin-bottom:14px"><h2>Carga inicial desde Excel</h2><p class="sub" style="margin:0">Llenas la plantilla (una fila por producto: categoría, nombre, costo, precio, cantidad, mínimo y puntos), la subes aquí y el sistema crea todos los productos de una vez. En esta maqueta el botón es de muestra.</p></div>`:''}`):''}
 ${own&&low().length?`<div class="card" style="margin-bottom:14px;border-color:var(--or)"><h2>Pedido sugerido al proveedor</h2><div class="list">${low().map(p=>`<div class="li"><div><b>${esc(p[2])}</b><small>Hay ${p[5]}, mínimo ${p[6]}</small></div><span class="n">Pedir ${p[6]*2-p[5]} · ${usd((p[6]*2-p[5])*p[3])}</span></div>`).join('')}</div></div>`:''}
-<div class="card wrap"><table><tr><th>Código</th><th>Producto</th>${own?'<th class="n">Costo</th>':''}<th class="n">Precio</th><th class="n">${S.cur}</th>${own?'<th class="n">Margen</th>':''}<th class="n">Stock</th><th class="n">Puntos</th>${own?'<th></th>':''}</tr>
-${P.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</small></td><td>${esc(p[2])}</td>${own?`<td class="n">${usd(p[3])}</td>`:''}<td class="n">${usd(p[4])}</td><td class="n">${bs(p[4])}</td>${own?`<td class="n">${Math.round((p[4]-p[3])/p[4]*100)}%</td>`:''}<td class="n">${p[5]<=p[6]?`<span class="tag r">${p[5]}</span>`:p[5]}</td><td class="n">${p[7]?`<span class="tag k">+${p[7]}</span>`:'—'}</td>${own?`<td><button class="btn s" data-npe="${P.indexOf(p)}" style="min-height:36px;padding:6px 10px">Editar</button></td>`:''}</tr>`).join('')}</table></div></main>`},
+<div class="card wrap"><table><tr><th>Código</th><th>Producto</th>${own?'<th class="n">Costo</th>':''}<th class="n">Precio</th><th class="n">US$</th>${own?'<th class="n">Margen</th>':''}<th class="n">Stock</th><th class="n">Puntos</th>${own?'<th></th>':''}</tr>
+${P.map(p=>`<tr><td><b>${p[0]}</b><br><small style="color:var(--mut)">${p[1]}</small></td><td>${esc(p[2])}</td>${own?`<td class="n">${usd(p[3])}</td>`:''}<td class="n">${usd(p[4])}</td><td class="n">${bs(p[4])}</td>${own?`<td class="n">${Math.round((p[4]-p[3])/p[4]*100)}%</td>`:''}<td class="n">${p[5]<=p[6]?`<span class="tag r">${p[5]}</span>`:p[5]}</td><td class="n">${p[7]?`<span class="tag k">+${p[7]}</span>`:'—'}</td>${own?`<td><button class="btn s" data-npe="${P.indexOf(p)}" style="min-height:36px;padding:6px 10px">Editar</button></td>`:''}</tr>`).join('')}</table></div>
+<div class="card wrap" style="margin-top:14px"><h2>Lista de precios del taller</h2><p class="sub" style="margin:0 0 8px">Cambio de pantalla incluye vidrio y mano de obra.</p><table><tr><th>Servicio</th><th>Equipo</th>${own?'<th class="n">Costo</th>':''}<th class="n">Precio</th>${own?'<th class="n">Ganancia</th>':''}</tr>${SV.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td>${own?`<td class="n">${v[2]?usd(v[2]):'—'}</td>`:''}<td class="n">${usd(v[3])}</td>${own?`<td class="n">${usd(v[3]-v[2])}</td>`:''}</tr>`).join('')}</table></div></main>`},
 caja:()=>{const L=S.cur==='COP',m=[['Efectivo $',120,120],[L?'Efectivo pesos':'Efectivo Bs',38,36],[L?'Nequi':'Pago móvil',64,64],[L?'Bancolombia':'Punto',41,41],['Zelle',23,23]].map(x=>FRESH?[x[0],0,0]:x),e=m.reduce((a,x)=>a+x[1],0),c=m.reduce((a,x)=>a+x[2],0);return `<main class="g"><h1>Cierre de caja</h1><p class="sub">Al final del día el sistema dice cuánto debería haber por cada método, y la persona cuenta lo que hay. Si no cuadra, queda registrado quién cerró.</p>
 <div class="kp"><div><span>Esperado</span><b>${usd(e)}</b></div><div><span>Contado</span><b>${usd(c)}</b></div><div><span>Diferencia</span><b class="${c<e?'dn':'up'}">${usd(c-e)}</b><i>${c<e?'Faltante en '+m[1][0].toLowerCase():'Cuadra'}</i></div></div>
 <div class="card wrap"><table><tr><th>Método</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Diferencia</th></tr>${m.map(x=>`<tr><td>${x[0]}</td><td class="n">${usd(x[1])}</td><td class="n">${usd(x[2])}</td><td class="n ${x[2]<x[1]?'dn':''}">${x[2]-x[1]?usd(x[2]-x[1]):'—'}</td></tr>`).join('')}</table><button class="btn" style="margin-top:14px">Cerrar caja de hoy</button></div></main>`},
@@ -249,7 +284,7 @@ ${FRESH?'<tr><td colspan="5" class="mark">Todavía no hay clientes. Se crean sol
 gas:()=>{const per=S.gp||'mes',L=G.filter(g=>per==='mes'||g.d>-7),tg=L.reduce((a,g)=>a+g.m,0),br=GB[per],net=br-tg,ret=L.filter(g=>g.c==='Retiro personal').reduce((a,g)=>a+g.m,0),pc=GC.map(c=>[c,L.filter(g=>g.c===c).reduce((a,g)=>a+g.m,0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]),mx=pc.length?pc[0][1]:1;return `<main class="g"><h1>${per==='mes'?'Este mes':'Esta semana'} te quedan ${usd(net)} limpios después de gastos</h1><p class="sub">Anota aquí todo lo que sale del negocio: alquiler, internet, intereses, limpieza, pagos a terceros o lo que saques para ti. El sistema se lo resta a la ganancia y el reporte da la ganancia real.</p>
 <div class="pays" style="max-width:260px;margin-bottom:14px"><button data-gp="sem" class="${per==='sem'?'on':''}">Semana</button><button data-gp="mes" class="${per==='mes'?'on':''}">Mes</button></div>
 <div class="kp"><div><span>Ganancia bruta</span><b>${usd(br)}</b><i>ventas + taller − costo de lo vendido</i></div><div><span>Gastos</span><b class="dn">−${usd(tg)}</b><i>${L.length} movimientos</i></div><div><span>Ganancia neta</span><b class="${net<0?'dn':'up'}">${usd(net)}</b><i>${bs(net)}</i></div>${ret?`<div><span>De eso, retiros tuyos</span><b>${usd(ret)}</b><i>sin ellos, el negocio dejó ${usd(net+ret)}</i></div>`:''}</div>
-<div class="two"><div class="card"><h2>Anotar un gasto</h2><label>Tipo de gasto<select id="in-gc">${GC.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Detalle<input id="in-gq" placeholder="Ej: intereses al prestamista"></label><label>Monto en dólares<input id="in-gm" type="number" min="0" step="0.5" placeholder="0"></label><label>Cómo se pagó<select id="in-gp">${(S.cur==='COP'?['Efectivo $','Efectivo pesos','Nequi','Bancolombia','Zelle']:['Efectivo $','Efectivo Bs','Pago móvil','Punto','Zelle']).map(x=>`<option>${x}</option>`).join('')}</select></label><button class="btn" style="width:100%" data-ga>Guardar gasto</button><p class="mark">Si se pagó en efectivo, sale de la caja del día y el cierre cuadra solo.</p></div>
+<div class="two"><div class="card"><h2>Anotar un gasto</h2><label>Tipo de gasto<select id="in-gc">${GC.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Detalle<input id="in-gq" placeholder="Ej: intereses al prestamista"></label><label>Monto en pesos<input id="in-gm" type="number" min="0" step="500" placeholder="0"></label><label>Cómo se pagó<select id="in-gp">${(S.cur==='COP'?['Efectivo $','Efectivo pesos','Nequi','Bancolombia','Zelle']:['Efectivo $','Efectivo Bs','Pago móvil','Punto','Zelle']).map(x=>`<option>${x}</option>`).join('')}</select></label><button class="btn" style="width:100%" data-ga>Guardar gasto</button><p class="mark">Si se pagó en efectivo, sale de la caja del día y el cierre cuadra solo.</p></div>
 <div class="card"><h2>En qué se va la plata</h2><div class="hb">${pc.map(x=>`<div><span>${x[0]}</span><em style="width:${x[1]/mx*100}%;${x[0]==='Retiro personal'?'background:var(--or)':''}"></em><span class="n">${usd(x[1])}</span></div>`).join('')}</div></div></div>
 <div class="card wrap" style="margin-top:14px"><h2>Gastos ${per==='mes'?'del mes':'de la semana'}</h2><table><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th><th>Pago</th><th class="n">Monto</th></tr>${[...L].sort((a,b)=>b.d-a.d).map(g=>`<tr><td>${fd(g.d)}</td><td><span class="tag ${g.c==='Retiro personal'?'o':''}">${esc(g.c)}</span></td><td>${esc(g.q)}</td><td>${esc(g.p)}</td><td class="n">${usd(g.m)}</td></tr>`).join('')}</table></div></main>`},
 rep:()=>{if(FRESH)return `<main class="g"><h1>Reportes</h1><div class="card"><p class="sub" style="margin:0">Aquí vas a ver ventas por mes, qué deja más ganancia y cómo va cada técnico. Aparecen solos cuando empieces a registrar ventas y reparaciones.</p></div></main>`;const mx=Math.max(...a25,...a26.slice(0,11));return `<main class="g"><h1>2026 va 8% arriba de 2025, pero mayo sigue siendo el mes flojo</h1><p class="sub">Ventas + servicio técnico por mes, comparado con el mismo mes del año anterior. Diciembre va a mitad de mes.</p>
@@ -260,7 +295,7 @@ rep:()=>{if(FRESH)return `<main class="g"><h1>Reportes</h1><div class="card"><p 
 <div class="card"><h2>Técnicos este mes</h2><div class="wrap"><table><tr><th>Técnico</th><th class="n">Reparados</th><th class="n">Garantías</th><th class="n">Comisión 20%</th></tr><tr><td>José</td><td class="n">41</td><td class="n">2</td><td class="n">${usd(96)}</td></tr><tr><td>Luis</td><td class="n">29</td><td class="n">1</td><td class="n">${usd(71)}</td></tr></table></div></div></div></main>`},
 usu:()=>FRESH?`<main class="g"><h1>Usuarios y permisos</h1><p class="sub">Cada quien con su clave.</p><div class="card wrap"><table><tr><th>Usuario</th><th>Rol</th><th>Puede</th></tr><tr><td>${esc(S.wd.n||'Dueño')}</td><td><span class="tag o">Dueño</span></td><td>Todo, costos y caja</td></tr>${S.users.map(u=>`<tr><td>${esc(u.n)}</td><td><span class="tag ${u.r==='tec'?'':'k'}">${u.r==='tec'?'Técnico':'Vendedor'}</span></td><td>${u.r==='tec'?'Taller, vender y entregar, inventario sin costos':'Vender, taller, inventario sin costos, su caja'}</td></tr>`).join('')}</table></div></main>`:`<main class="g"><h1>Usuarios y permisos</h1><p class="sub">Cada quien con su clave. El registro de actividad dice quién vendió, borró o cambió un precio.</p>
 <div class="two"><div class="card wrap"><table><tr><th>Usuario</th><th>Rol</th><th>Puede</th></tr><tr><td>Dueño</td><td><span class="tag o">Dueño</span></td><td>Todo, costos y caja</td></tr><tr><td>José</td><td><span class="tag">Técnico</span></td><td>Taller, vender y entregar equipos, inventario sin costos</td></tr><tr><td>Daniela</td><td><span class="tag k">Vendedor</span></td><td>Vender, taller (recibir y entregar), inventario sin costos, su caja</td></tr></table></div>
-<div class="card"><h2>Registro de actividad</h2><div class="list">${[['Daniela','vendió Redmi 13C','10:42'],['José','marcó R-1045 como listo','10:15'],['Dueño','cambió precio de PAN-014','09:30'],['Daniela','abrió caja con $40','08:02']].map(a=>`<div class="li"><div><b>${a[0]}</b><small>${a[1]}</small></div><small>${a[2]}</small></div>`).join('')}</div></div></div></main>`,
+<div class="card"><h2>Registro de actividad</h2><div class="list">${[['Daniela','vendió Cargador Samsung 45W','10:42'],['José','marcó R-1045 como listo','10:15'],['Dueño','cambió precio de CRG-004','09:30'],['Daniela','abrió caja con $40','08:02']].map(a=>`<div class="li"><div><b>${a[0]}</b><small>${a[1]}</small></div><small>${a[2]}</small></div>`).join('')}</div></div></div></main>`,
 aj:()=>`<main class="g"><h1>Ajustes del negocio</h1><p class="sub">Marca, datos del negocio y reglas del sistema.</p>
 <div class="card" style="margin-bottom:14px"><h2>Marca ICG</h2><p class="sub" style="margin-bottom:12px">El logo original se queda como logo principal. Al lado, la versión simplificada que usa el sistema donde el original no se lee: ícono de la app, recibos, WhatsApp y facturas.</p>
 <div class="brand">
@@ -305,11 +340,11 @@ else if('npo' in d){S.np='n';S.xl=0}
 else if(d.npe){S.np=+d.npe;scrollTo(0,0)}
 else if('npx' in d)S.np=null;
 else if('xl' in d)S.xl=!S.xl;
-else if(d.np){const g=id=>($('#'+id)||{}).value||'',n=g('np-n').trim();let c=g('np-c');if(c==='__n')c=g('np-cn').trim()||'Otros';if(!n){$('#np-n').focus();return}const vals=[c,n,+g('np-k')||0,+g('np-v')||0,+g('np-s')||0,+g('np-m')||0];
+else if(d.np){const g=id=>($('#'+id)||{}).value||'',n=g('np-n').trim();let c=g('np-c');if(c==='__n')c=g('np-cn').trim()||'Otros';if(!n){$('#np-n').focus();return}const vals=[c,n,(+g('np-k')||0)/FX,(+g('np-v')||0)/FX,+g('np-s')||0,+g('np-m')||0];
 if(d.np==='n'){const pre=(c.normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase()+'XXX').slice(0,3),num=P.filter(p=>p[0].startsWith(pre)).length+1;P.push([pre+'-'+String(num).padStart(3,'0'),...vals,Math.max(0,Math.round(+g('np-p')||0))])}
 else{const p=P[+d.np];p.splice(1,7,...vals,Math.max(0,Math.round(+g('np-p')||0)))}S.np=null}
 else if(d.gp)S.gp=d.gp;
-else if('ga' in d){const m=+(($('#in-gm')||{}).value||0);if(m>0){G.push({d:0,c:$('#in-gc').value,q:($('#in-gq').value||$('#in-gc').value).trim(),m,p:$('#in-gp').value})}}
+else if('ga' in d){const m=(+(($('#in-gm')||{}).value||0))/FX;if(m>0){G.push({d:0,c:$('#in-gc').value,q:($('#in-gq').value||$('#in-gc').value).trim(),m,p:$('#in-gp').value})}}
 else if(d.cj){const k=K[S.pk],c=CJ[+d.cj];if(k.p>=c[1]){k.p-=c[1];MV.unshift([k.n,'−'+c[1],'Canjeó: '+c[0]])}}
 else if('reset' in d){S.logo='';save()}
 else return;draw()});
